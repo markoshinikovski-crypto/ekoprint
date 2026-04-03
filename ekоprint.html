@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЕкоПринт — Од шишиња до 3Д филамент</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1a3a2a;
+    --green-mid: #2d6a4f;
+    --green-bright: #52b788;
+    --green-light: #b7e4c7;
+    --cream: #f4f1e8;
+    --amber: #e9c46a;
+    --rust: #c45c26;
+    --text-dark: #0f1f17;
+    --text-muted: #4a7060;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(244,241,232,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(45,106,79,0.15);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.4rem;
+    color: var(--green-dark);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-logo .dot { color: var(--green-bright); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.9rem; font-weight: 500;
+    color: var(--text-muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--green-dark); }
+  .nav-cta {
+    background: var(--green-dark);
+    color: var(--cream) !important;
+    padding: 0.55rem 1.3rem;
+    border-radius: 2rem;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--green-mid) !important; color: var(--cream) !important; }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ════════════════════════════
+     LANDING PAGE
+  ════════════════════════════ */
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-pattern {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 50%, rgba(82,183,136,0.08) 0%, transparent 60%),
+      radial-gradient(circle at 80% 20%, rgba(233,196,106,0.07) 0%, transparent 40%);
+    pointer-events: none;
+  }
+
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 5rem 4rem 5rem 6rem;
+    position: relative; z-index: 2;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; font-weight: 700;
+    padding: 0.4rem 1rem;
+    border-radius: 2rem;
+    margin-bottom: 2rem;
+    width: fit-content;
+    letter-spacing: 0.05em;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    color: var(--green-dark);
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+
+  .hero-title .accent { color: var(--green-bright); }
+  .hero-title .line2 {
+    display: block;
+    -webkit-text-stroke: 2px var(--green-dark);
+    color: transparent;
+  }
+
+  .hero-desc {
+    font-size: 1.1rem; line-height: 1.7;
+    color: var(--text-muted); max-width: 440px;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .hero-buttons {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--green-dark);
+    color: var(--cream);
+    padding: 0.9rem 2rem;
+    border-radius: 0.4rem;
+    font-weight: 600; font-size: 0.95rem;
+    border: none; cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--green-mid); transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--green-dark);
+    padding: 0.9rem 2rem;
+    border-radius: 0.4rem;
+    font-weight: 600; font-size: 0.95rem;
+    border: 2px solid var(--green-dark);
+    cursor: pointer; transition: all 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-secondary:hover { background: var(--green-dark); color: var(--cream); }
+
+  .hero-stats {
+    display: flex; gap: 2.5rem; margin-top: 3rem;
+    animation: fadeUp 0.7s 0.4s ease both;
+  }
+  .hero-stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800;
+    color: var(--green-dark);
+  }
+  .hero-stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.1rem; }
+
+  .hero-right {
+    display: flex; align-items: center; justify-content: center;
+    padding: 5rem 4rem;
+    position: relative; z-index: 2;
+    animation: fadeIn 1s 0.3s ease both;
+  }
+
+  /* 3D Bottle Illustration */
+  .bottle-scene {
+    position: relative; width: 360px; height: 460px;
+  }
+
+  .bottle-wrap {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -55%);
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .process-arrow {
+    position: absolute; right: -10px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 2.5rem; color: var(--green-bright);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .filament-spool {
+    position: absolute; right: -80px; top: 50%;
+    transform: translateY(-50%);
+    animation: float 4s 1s ease-in-out infinite;
+  }
+
+  .scene-label {
+    position: absolute; bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem; color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Floating orbit dots */
+  .orbit {
+    position: absolute; border-radius: 50%;
+    border: 1px dashed rgba(82,183,136,0.3);
+  }
+  .orbit-1 { width: 320px; height: 320px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation: spin 20s linear infinite; }
+  .orbit-2 { width: 200px; height: 200px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation: spin 12s linear infinite reverse; }
+  .orbit-dot {
+    position: absolute; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green-bright); top: -4px; left: 50%; margin-left: -4px;
+  }
+  .orbit-dot-2 { background: var(--amber); }
+
+  /* Section styles */
+  section { padding: 6rem 6rem; }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem; font-weight: 700;
+    color: var(--green-bright); letter-spacing: 0.1em;
+    text-transform: uppercase; margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 3.5vw, 3.2rem);
+    font-weight: 800; line-height: 1.1;
+    color: var(--green-dark); margin-bottom: 1.5rem;
+  }
+
+  /* How it works */
+  .how-section {
+    background: var(--green-dark);
+    color: var(--cream);
+    position: relative; overflow: hidden;
+  }
+  .how-section::before {
+    content: '';
+    position: absolute; top: -100px; right: -100px;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: rgba(82,183,136,0.07);
+    pointer-events: none;
+  }
+
+  .how-section .section-label { color: var(--green-light); }
+  .how-section .section-title { color: var(--cream); }
+
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 1rem; margin-top: 3.5rem; position: relative;
+  }
+
+  .steps-grid::before {
+    content: '';
+    position: absolute; top: 36px; left: 10%; right: 10%;
+    height: 2px; background: linear-gradient(90deg, var(--green-bright), var(--amber));
+    z-index: 0;
+  }
+
+  .step-card {
+    text-align: center; position: relative; z-index: 1;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .step-card.visible { opacity: 1; transform: translateY(0); }
+
+  .step-icon-wrap {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: rgba(82,183,136,0.15);
+    border: 2px solid var(--green-bright);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem; font-size: 1.8rem;
+    transition: all 0.3s;
+  }
+  .step-card:hover .step-icon-wrap {
+    background: var(--green-bright); transform: scale(1.1);
+  }
+
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    color: var(--cream); margin-bottom: 0.5rem;
+  }
+  .step-desc { font-size: 0.8rem; color: var(--green-light); line-height: 1.5; }
+
+  /* Goals */
+  .goals-section { background: var(--cream); }
+
+  .goals-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; margin-top: 3rem;
+  }
+
+  .goal-card {
+    background: white;
+    border: 1px solid rgba(45,106,79,0.1);
+    border-radius: 1rem; padding: 2rem;
+    position: relative; overflow: hidden;
+    transition: all 0.3s;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.5s, transform 0.5s, box-shadow 0.3s;
+  }
+  .goal-card.visible { opacity: 1; transform: translateY(0); }
+  .goal-card:hover { box-shadow: 0 8px 30px rgba(45,106,79,0.15); transform: translateY(-3px); }
+
+  .goal-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 3rem; font-weight: 700;
+    color: rgba(82,183,136,0.15);
+    position: absolute; top: 1rem; right: 1.5rem;
+    line-height: 1;
+  }
+
+  .goal-icon { font-size: 1.8rem; margin-bottom: 0.8rem; }
+
+  .goal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--green-dark); margin-bottom: 0.5rem;
+  }
+  .goal-text { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* AI Features */
+  .ai-section {
+    background: linear-gradient(135deg, #0f2d1e 0%, #1a3a2a 100%);
+    color: var(--cream);
+    position: relative; overflow: hidden;
+  }
+  .ai-section .section-label { color: var(--amber); }
+  .ai-section .section-title { color: var(--cream); }
+
+  .ai-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 3rem; margin-top: 3rem; align-items: center;
+  }
+
+  .ai-features { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .ai-feature {
+    display: flex; gap: 1rem; align-items: flex-start;
+    opacity: 0; transform: translateX(-20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .ai-feature.visible { opacity: 1; transform: translateX(0); }
+
+  .ai-feature-icon {
+    width: 48px; height: 48px; flex-shrink: 0;
+    background: rgba(82,183,136,0.15);
+    border-radius: 0.75rem;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; border: 1px solid rgba(82,183,136,0.3);
+  }
+
+  .ai-feature-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--cream); margin-bottom: 0.3rem;
+  }
+  .ai-feature-desc { font-size: 0.85rem; color: rgba(183,228,199,0.7); line-height: 1.6; }
+
+  /* Terminal mock */
+  .terminal {
+    background: #0a0a0a; border-radius: 1rem;
+    border: 1px solid rgba(82,183,136,0.3);
+    overflow: hidden; font-family: 'Space Mono', monospace;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.6s, transform 0.6s;
+  }
+  .terminal.visible { opacity: 1; transform: translateY(0); }
+
+  .terminal-header {
+    background: #1a1a1a; padding: 0.75rem 1rem;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .term-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .term-dot.r { background: #ff5f57; }
+  .term-dot.y { background: #ffbd2e; }
+  .term-dot.g { background: #28c840; }
+  .terminal-title { font-size: 0.7rem; color: #666; margin-left: 0.5rem; }
+
+  .terminal-body { padding: 1.5rem; font-size: 0.78rem; line-height: 1.9; }
+  .t-prompt { color: var(--green-bright); }
+  .t-cmd { color: #e8e8e8; }
+  .t-output { color: #999; }
+  .t-highlight { color: var(--amber); }
+  .t-success { color: var(--green-bright); }
+  .t-cursor {
+    display: inline-block; width: 8px; height: 1em;
+    background: var(--green-bright); animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+  }
+
+  /* Budget */
+  .budget-section { background: var(--cream); }
+
+  .budget-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; margin-top: 3rem;
+  }
+
+  .budget-items { display: flex; flex-direction: column; gap: 0; }
+
+  .budget-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(45,106,79,0.1);
+    opacity: 0; transform: translateX(-10px);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  .budget-item.visible { opacity: 1; transform: translateX(0); }
+
+  .budget-item-name { font-size: 0.9rem; color: var(--text-muted); }
+  .budget-item-price {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.9rem; font-weight: 700; color: var(--green-dark);
+  }
+
+  .budget-total {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 0; margin-top: 0.5rem;
+    border-top: 2px solid var(--green-dark);
+  }
+  .budget-total-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 800; color: var(--green-dark);
+  }
+  .budget-total-price {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.2rem; font-weight: 700; color: var(--green-bright);
+  }
+
+  .timeline { display: flex; flex-direction: column; gap: 1rem; margin-top: 0.5rem; }
+
+  .timeline-item {
+    display: flex; gap: 1.5rem; align-items: flex-start;
+    opacity: 0; transform: translateX(10px);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+
+  .tl-period {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem; font-weight: 700;
+    color: var(--green-bright); min-width: 80px;
+    padding-top: 0.2rem;
+  }
+  .tl-bar {
+    width: 4px; background: linear-gradient(180deg, var(--green-bright), var(--amber));
+    border-radius: 2px; flex-shrink: 0; min-height: 40px; margin-top: 0.3rem;
+  }
+  .tl-content { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+  .tl-title {
+    font-weight: 600; color: var(--green-dark);
+    margin-bottom: 0.2rem; font-size: 0.9rem;
+  }
+
+  /* CTA */
+  .cta-section {
+    background: var(--green-dark); text-align: center;
+    padding: 7rem 4rem;
+  }
+  .cta-section .section-title { color: var(--cream); margin-bottom: 1rem; }
+  .cta-desc { color: var(--green-light); font-size: 1rem; margin-bottom: 2.5rem; }
+  .cta-btn {
+    background: var(--amber);
+    color: var(--green-dark);
+    padding: 1rem 2.5rem;
+    border-radius: 0.4rem;
+    font-weight: 700; font-size: 1rem;
+    border: none; cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(233,196,106,0.3); }
+
+  /* Footer */
+  footer {
+    background: #0a1a10;
+    color: var(--green-light);
+    padding: 2rem 6rem;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.85rem;
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; color: var(--cream); font-size: 1.2rem;
+  }
+
+  /* ════════════════════════════
+     DEMO PAGE
+  ════════════════════════════ */
+  .demo-page { background: #0f1f17; min-height: 100vh; padding-top: 80px; }
+
+  .demo-header {
+    padding: 3rem 6rem 2rem;
+    border-bottom: 1px solid rgba(82,183,136,0.15);
+  }
+  .demo-header-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: 'Space Mono', monospace; font-size: 0.7rem;
+    color: var(--green-bright); letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+  .demo-header-badge::before {
+    content: ''; display: block;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green-bright);
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  .demo-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem; font-weight: 800; color: var(--cream);
+  }
+
+  .demo-layout {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; height: calc(100vh - 230px);
+  }
+
+  .demo-left {
+    padding: 2rem 3rem 2rem 6rem;
+    border-right: 1px solid rgba(82,183,136,0.1);
+    overflow-y: auto;
+  }
+  .demo-right { padding: 2rem 6rem 2rem 3rem; overflow-y: auto; }
+
+  .demo-panel-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem; color: var(--green-bright);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 1.5rem; padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(82,183,136,0.15);
+  }
+
+  /* Order Form */
+  .form-group { margin-bottom: 1.5rem; }
+  .form-label {
+    display: block; font-size: 0.8rem; font-weight: 500;
+    color: rgba(183,228,199,0.7); margin-bottom: 0.5rem;
+    font-family: 'Space Mono', monospace;
+  }
+  .form-control {
+    width: 100%; background: rgba(82,183,136,0.08);
+    border: 1px solid rgba(82,183,136,0.2);
+    border-radius: 0.5rem; padding: 0.75rem 1rem;
+    color: var(--cream); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-control:focus { border-color: var(--green-bright); }
+  .form-control option { background: #1a3a2a; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  .type-buttons { display: flex; gap: 0.75rem; }
+  .type-btn {
+    flex: 1; padding: 0.8rem;
+    background: rgba(82,183,136,0.08);
+    border: 1px solid rgba(82,183,136,0.2);
+    border-radius: 0.5rem; color: rgba(183,228,199,0.7);
+    font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    text-align: center;
+  }
+  .type-btn:hover, .type-btn.active {
+    background: rgba(82,183,136,0.2);
+    border-color: var(--green-bright);
+    color: var(--cream);
+  }
+
+  .color-swatches { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .color-swatch {
+    width: 32px; height: 32px; border-radius: 50%;
+    cursor: pointer; border: 2px solid transparent;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .color-swatch:hover { transform: scale(1.1); }
+  .color-swatch.selected { border-color: var(--cream); }
+
+  .submit-btn {
+    width: 100%; padding: 1rem;
+    background: var(--green-bright); color: var(--green-dark);
+    border: none; border-radius: 0.5rem;
+    font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    transition: all 0.2s; margin-top: 0.5rem;
+  }
+  .submit-btn:hover { background: var(--green-light); transform: translateY(-1px); }
+
+  /* Preview */
+  .preview-area {
+    background: rgba(82,183,136,0.05);
+    border: 1px solid rgba(82,183,136,0.15);
+    border-radius: 1rem; padding: 2rem;
+    text-align: center; min-height: 200px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin-bottom: 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .preview-shape { transition: all 0.4s ease; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: rgba(82,183,136,0.08);
+    border: 1px solid rgba(82,183,136,0.15);
+    border-radius: 0.75rem; padding: 1rem;
+    text-align: center;
+  }
+  .stat-card-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--green-bright); margin-bottom: 0.2rem;
+  }
+  .stat-card-label { font-size: 0.72rem; color: rgba(183,228,199,0.6); }
+
+  /* Order feed */
+  .order-feed { display: flex; flex-direction: column; gap: 0.75rem; }
+  .order-item {
+    background: rgba(82,183,136,0.06);
+    border: 1px solid rgba(82,183,136,0.12);
+    border-radius: 0.75rem; padding: 1rem 1.2rem;
+    display: flex; justify-content: space-between; align-items: center;
+    animation: fadeIn 0.3s ease;
+  }
+  .order-item-left { display: flex; flex-direction: column; gap: 0.2rem; }
+  .order-item-name { font-size: 0.9rem; color: var(--cream); font-weight: 500; }
+  .order-item-meta { font-size: 0.75rem; color: rgba(183,228,199,0.5); font-family: 'Space Mono', monospace; }
+  .order-status {
+    font-size: 0.72rem; font-weight: 600; padding: 0.3rem 0.7rem;
+    border-radius: 1rem; font-family: 'Space Mono', monospace;
+  }
+  .status-processing { background: rgba(233,196,106,0.15); color: var(--amber); }
+  .status-printed { background: rgba(82,183,136,0.15); color: var(--green-bright); }
+  .status-delivered { background: rgba(82,183,136,0.25); color: #74c69d; }
+
+  /* QA Monitor */
+  .qa-monitor {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(82,183,136,0.15);
+    border-radius: 1rem; overflow: hidden;
+    margin-top: 1.5rem;
+  }
+  .qa-header {
+    background: rgba(82,183,136,0.1);
+    padding: 0.75rem 1.2rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .qa-title { font-size: 0.78rem; color: var(--green-bright); font-family: 'Space Mono', monospace; }
+  .qa-live {
+    font-size: 0.65rem; color: var(--green-bright);
+    display: flex; align-items: center; gap: 0.3rem;
+    font-family: 'Space Mono', monospace;
+  }
+  .qa-live::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green-bright); animation: blink 1s ease-in-out infinite;
+    display: block;
+  }
+  .qa-body { padding: 1rem 1.2rem; font-family: 'Space Mono', monospace; font-size: 0.72rem; }
+  .qa-line { display: flex; gap: 1rem; padding: 0.2rem 0; }
+  .qa-ts { color: #555; }
+  .qa-ok { color: var(--green-bright); }
+  .qa-warn { color: var(--amber); }
+  .qa-err { color: #f94144; }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(-50%, -55%); }
+    50% { transform: translate(-50%, -60%); }
+  }
+  @keyframes spin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; transform: translateY(-50%) scale(1); }
+    50% { opacity: 1; transform: translateY(-50%) scale(1.1); }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  @keyframes scanLine {
+    from { top: 0; } to { top: 100%; }
+  }
+  @keyframes countUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--green-mid); border-radius: 2px; }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 6rem 2rem 3rem; }
+    .hero-left { padding: 2rem 0; }
+    .hero-right { display: none; }
+    section { padding: 4rem 2rem; }
+    .steps-grid { grid-template-columns: 1fr 1fr; }
+    .goals-grid { grid-template-columns: 1fr; }
+    .ai-grid { grid-template-columns: 1fr; }
+    .budget-grid { grid-template-columns: 1fr; }
+    .demo-layout { grid-template-columns: 1fr; height: auto; }
+    .demo-left, .demo-right { padding: 2rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem; }
+    .demo-header { padding: 2rem 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('landing')">ЕкоПринт<span class="dot">.</span></a>
+  <ul class="nav-links">
+    <li><a href="#how">Процес</a></li>
+    <li><a href="#goals">Цели</a></li>
+    <li><a href="#ai">ВИ Технологија</a></li>
+    <li><a href="#budget">Буџет</a></li>
+    <li><a href="#" onclick="showPage('demo')" class="nav-cta">Demo Платформа</a></li>
+  </ul>
+</nav>
+
+<!-- ════════ LANDING PAGE ════════ -->
+<div id="landingPage" class="page active">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg-pattern"></div>
+
+    <div class="hero-left">
+      <div class="hero-badge">🌿 Циркуларна Економија · PET Рециклажа</div>
+      <h1 class="hero-title">
+        Шишиња<br>
+        <span class="line2">стануваат</span>
+        <span class="accent"> 3Д Print</span>
+      </h1>
+      <p class="hero-desc">
+        ЕкоПринт собира искористени PET шишиња и ги трансформира во висококвалитетен филамент за 3Д печатење — со помош на вештачка интелигенција и дигитална нарачка.
+      </p>
+      <div class="hero-buttons">
+        <a href="#how" class="btn-primary">Дознај повеќе</a>
+        <a href="#" onclick="showPage('demo')" class="btn-secondary">Пробај Demo →</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num">500+</div>
+          <div class="hero-stat-label">шишиња/месец</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">30%</div>
+          <div class="hero-stat-label">пониска цена</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">48h</div>
+          <div class="hero-stat-label">испорака</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="bottle-scene">
+        <div class="orbit orbit-1"><div class="orbit-dot"></div></div>
+        <div class="orbit orbit-2"><div class="orbit-dot orbit-dot-2"></div></div>
+        <div class="bottle-wrap">
+          <svg width="120" height="220" viewBox="0 0 120 220" fill="none">
+            <!-- Bottle -->
+            <path d="M45 30 Q40 20 42 10 L78 10 Q80 20 75 30 L80 60 Q90 80 90 120 L90 180 Q90 195 60 195 Q30 195 30 180 L30 120 Q30 80 40 60 Z" fill="#52b788" opacity="0.3" stroke="#52b788" stroke-width="2"/>
+            <path d="M47 32 Q42 22 44 12 L76 12 Q78 22 73 32 L78 60 Q87 80 87 120 L87 178 Q87 192 60 192 Q33 192 33 178 L33 120 Q33 80 42 60 Z" fill="url(#bottleGrad)" opacity="0.8"/>
+            <path d="M50 12 L70 12 L70 30 L50 30 Z" fill="#2d6a4f" opacity="0.5"/>
+            <!-- Liquid -->
+            <path d="M35 140 Q60 130 85 140 L85 178 Q85 190 60 190 Q35 190 35 178 Z" fill="#1a3a2a" opacity="0.4"/>
+            <!-- Label -->
+            <rect x="36" y="90" width="48" height="50" rx="4" fill="white" opacity="0.15"/>
+            <text x="60" y="110" text-anchor="middle" fill="white" font-size="7" font-family="Syne" font-weight="800" opacity="0.9">ЕкоПринт</text>
+            <text x="60" y="122" text-anchor="middle" fill="white" font-size="5" opacity="0.6">PET · 100%</text>
+            <defs>
+              <linearGradient id="bottleGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#b7e4c7"/>
+                <stop offset="50%" stop-color="#52b788"/>
+                <stop offset="100%" stop-color="#2d6a4f"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <!-- Arrow -->
+        <div style="position:absolute;top:50%;left:calc(50% + 60px);transform:translateY(-70px);font-size:2rem;color:#52b788;animation:pulse 2s ease-in-out infinite;">→</div>
+
+        <!-- Spool -->
+        <div style="position:absolute;top:50%;right:10px;transform:translateY(-90px);">
+          <svg width="90" height="90" viewBox="0 0 90 90">
+            <circle cx="45" cy="45" r="38" fill="#1a3a2a" stroke="#52b788" stroke-width="2"/>
+            <circle cx="45" cy="45" r="20" fill="#0f1f17" stroke="#2d6a4f" stroke-width="1.5"/>
+            <circle cx="45" cy="45" r="5" fill="#52b788"/>
+            <!-- Filament lines -->
+            <path d="M45 7 A38 38 0 0 1 83 45" stroke="#e9c46a" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M45 7 A35 35 0 0 1 80 45" stroke="#52b788" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <path d="M45 7 A32 32 0 0 1 77 45" stroke="#b7e4c7" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <text x="45" y="49" text-anchor="middle" fill="#52b788" font-size="6" font-family="Space Mono" font-weight="700">3Д</text>
+          </svg>
+        </div>
+
+        <div class="scene-label">Шише → Филамент → 3Д принт</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="how-section" id="how">
+    <div class="section-label">Процес</div>
+    <h2 class="section-title">Затворен циклус во 5 чекори</h2>
+    <div class="steps-grid" id="stepsGrid">
+      <div class="step-card">
+        <div class="step-icon-wrap">♻️</div>
+        <div class="step-title">Собирање</div>
+        <div class="step-desc">Собираме PET шишиња од општини, продавници и училишта</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon-wrap">🧼</div>
+        <div class="step-title">Чистење</div>
+        <div class="step-desc">Шишињата се мијат и сортираат по боја и тип</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon-wrap">✂️</div>
+        <div class="step-title">Сечење</div>
+        <div class="step-desc">Шредер ги сече шишињата во ситни парчиња</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon-wrap">🔧</div>
+        <div class="step-title">Екструзија</div>
+        <div class="step-desc">Екструдерот ги топи и формира во 3Д филамент</div>
+      </div>
+      <div class="step-card">
+        <div class="step-icon-wrap">🖨️</div>
+        <div class="step-title">Печатење</div>
+        <div class="step-desc">Готовиот филамент се продава или директно се печати</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Goals -->
+  <section class="goals-section" id="goals">
+    <div class="section-label">Цели</div>
+    <h2 class="section-title">Мерливи резултати,<br>реален импакт</h2>
+    <div class="goals-grid" id="goalsGrid">
+      <div class="goal-card">
+        <div class="goal-num">01</div>
+        <div class="goal-icon">🗑️</div>
+        <div class="goal-title">Намалување отпад</div>
+        <div class="goal-text">Собирање минимум 500 шишиња месечно и нивна целосна рециклажа во филамент.</div>
+      </div>
+      <div class="goal-card">
+        <div class="goal-num">02</div>
+        <div class="goal-icon">💰</div>
+        <div class="goal-title">Достапен филамент</div>
+        <div class="goal-text">Продажба на PET филамент по 30% пониска цена од пазарната цена на нов.</div>
+      </div>
+      <div class="goal-card">
+        <div class="goal-num">03</div>
+        <div class="goal-icon">⏱️</div>
+        <div class="goal-title">Custom печатење</div>
+        <div class="goal-text">Испорака на нарачани 3Д делови во рок од 48 часа по потврдена нарачка.</div>
+      </div>
+      <div class="goal-card">
+        <div class="goal-num">04</div>
+        <div class="goal-icon">🎓</div>
+        <div class="goal-title">Едукација</div>
+        <div class="goal-text">Подигнување свест кај 200+ ученици за циркуларна економија и рециклажа.</div>
+      </div>
+      <div class="goal-card">
+        <div class="goal-num">05</div>
+        <div class="goal-icon">📈</div>
+        <div class="goal-title">Самоодржливост</div>
+        <div class="goal-text">Покривање на трошоците за опрема во рок од 12 месеци преку продажба.</div>
+      </div>
+      <div class="goal-card">
+        <div class="goal-num">06</div>
+        <div class="goal-icon">🌍</div>
+        <div class="goal-title">Еколошки импакт</div>
+        <div class="goal-text">Намалување на CO₂ отпечаток преку локална рециклажа наместо транспорт.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Features -->
+  <section class="ai-section" id="ai">
+    <div class="section-label">Вештачка Интелигенција</div>
+    <h2 class="section-title">Паметна технологија<br>во секој чекор</h2>
+    <div class="ai-grid">
+      <div class="ai-features" id="aiFeatures">
+        <div class="ai-feature">
+          <div class="ai-feature-icon">🔍</div>
+          <div>
+            <div class="ai-feature-title">ВИ Контрола на квалитет</div>
+            <div class="ai-feature-desc">Камера + ML модел автоматски детектира дефекти во филаментот. Намалување на грешки за 80%.</div>
+          </div>
+        </div>
+        <div class="ai-feature">
+          <div class="ai-feature-icon">🛒</div>
+          <div>
+            <div class="ai-feature-title">Дигитална нарачка 24/7</div>
+            <div class="ai-feature-desc">Клиентите нарачуваат online со 3Д preview пред печатење — без посредник, без чекање.</div>
+          </div>
+        </div>
+        <div class="ai-feature">
+          <div class="ai-feature-icon">📦</div>
+          <div>
+            <div class="ai-feature-title">Паметно управување со суровини</div>
+            <div class="ai-feature-desc">ВИ предвидува кога треба повеќе суровина и автоматски оптимизира производство.</div>
+          </div>
+        </div>
+        <div class="ai-feature">
+          <div class="ai-feature-icon">♻️</div>
+          <div>
+            <div class="ai-feature-title">Затворен циклус</div>
+            <div class="ai-feature-desc">Шишињата не се фрлаат — стануваат суровина. Нула отпад во производниот процес.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="terminal" id="aiTerminal">
+        <div class="terminal-header">
+          <div class="term-dot r"></div>
+          <div class="term-dot y"></div>
+          <div class="term-dot g"></div>
+          <span class="terminal-title">ekoprint-ai · QA камера · live</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-prompt">$</span> <span class="t-cmd">python qa_monitor.py --camera 0</span></div>
+          <div class="t-output">Initializing ML model v2.4...</div>
+          <div class="t-success">✓ Model loaded (ResNet-18, 94.2% accuracy)</div>
+          <div class="t-output">Scanning filament feed...</div>
+          <br>
+          <div><span class="t-prompt">[12:04:31]</span> <span class="t-success">✓ Сегмент #0041 — OK</span></div>
+          <div><span class="t-prompt">[12:04:33]</span> <span class="t-success">✓ Сегмент #0042 — OK</span></div>
+          <div><span class="t-prompt">[12:04:35]</span> <span class="t-warn">⚠ Сегмент #0043 — Мал дефект</span></div>
+          <div class="t-output">&nbsp;&nbsp;→ Автоматски отфрлен, рециклиран</div>
+          <div><span class="t-prompt">[12:04:37]</span> <span class="t-success">✓ Сегмент #0044 — OK</span></div>
+          <br>
+          <div class="t-highlight">Статус: 500г филамент · 98.2% квалитет</div>
+          <div class="t-output">CO₂ saved today: <span class="t-success">2.3 kg</span></div>
+          <br>
+          <div><span class="t-prompt">$</span> <span class="t-cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Budget -->
+  <section class="budget-section" id="budget">
+    <div class="section-label">Буџет и временска рамка</div>
+    <h2 class="section-title">Транспарентен план<br>за реализација</h2>
+    <div class="budget-grid">
+      <div>
+        <h3 style="font-family:'Syne',sans-serif;font-size:1.1rem;color:var(--green-dark);margin-bottom:1.5rem;font-weight:700;">А. Потребен буџет</h3>
+        <div class="budget-items" id="budgetItems">
+          <div class="budget-item">
+            <span class="budget-item-name">🔧 Екструдер за филамент</span>
+            <span class="budget-item-price">~15.000 МКД</span>
+          </div>
+          <div class="budget-item">
+            <span class="budget-item-name">✂️ Шредер / сечкалица</span>
+            <span class="budget-item-price">~8.000 МКД</span>
+          </div>
+          <div class="budget-item">
+            <span class="budget-item-name">📷 QA камера + Raspberry Pi</span>
+            <span class="budget-item-price">~3.500 МКД</span>
+          </div>
+          <div class="budget-item">
+            <span class="budget-item-name">🌐 Веб-апликација (хостинг)</span>
+            <span class="budget-item-price">~1.500 МКД/год</span>
+          </div>
+          <div class="budget-item">
+            <span class="budget-item-name">🚗 Транспорт и маркетинг</span>
+            <span class="budget-item-price">~2.000 МКД</span>
+          </div>
+          <div class="budget-total">
+            <span class="budget-total-label">ВКУПНО</span>
+            <span class="budget-total-price">~30.000 МКД</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-family:'Syne',sans-serif;font-size:1.1rem;color:var(--green-dark);margin-bottom:1.5rem;font-weight:700;">Б. Временска рамка (12 месеци)</h3>
+        <div class="timeline" id="timeline">
+          <div class="timeline-item">
+            <div class="tl-period">Мес. 1–2</div>
+            <div class="tl-bar"></div>
+            <div class="tl-content">
+              <div class="tl-title">Истражување и набавка</div>
+              Анализа на PET отпад, набавка на опрема, поставување
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="tl-period">Мес. 3–4</div>
+            <div class="tl-bar"></div>
+            <div class="tl-content">
+              <div class="tl-title">Тестирање и прототип</div>
+              Прв тест-филамент, QA систем, мерење на квалитет
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="tl-period">Мес. 5–8</div>
+            <div class="tl-bar"></div>
+            <div class="tl-content">
+              <div class="tl-title">Пилот продажба</div>
+              Продажба на филамент + custom нарачки, прв приход
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="tl-period">Мес. 9–12</div>
+            <div class="tl-bar"></div>
+            <div class="tl-content">
+              <div class="tl-title">Скалирање</div>
+              Покривање трошоци, ширење на модел во други училишта
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="section-label" style="color:var(--amber);">Пробај сега</div>
+    <h2 class="section-title">Нарачај твој 3Д принт<br>од рециклирани шишиња</h2>
+    <p class="cta-desc">Влези во demo платформата и постави нарачка — погледни го процесот во живо.</p>
+    <a href="#" onclick="showPage('demo')" class="cta-btn">Отвори Demo Платформа →</a>
+  </section>
+
+  <footer>
+    <div class="footer-logo">ЕкоПринт<span style="color:var(--green-bright);">.</span></div>
+    <div>Циркуларна Економија · PET → 3Д Филамент · Македонија</div>
+    <div style="font-family:'Space Mono',monospace;font-size:0.75rem;">Тим 22 · 2026</div>
+  </footer>
+
+</div><!-- /landing -->
+
+
+<!-- ════════ DEMO PAGE ════════ -->
+<div id="demoPage" class="page">
+  <div class="demo-page">
+
+    <div class="demo-header">
+      <div class="demo-header-badge">LIVE DEMO · Платформа за нарачки</div>
+      <h1 class="demo-title">ЕкоПринт Demo</h1>
+    </div>
+
+    <div class="demo-layout">
+
+      <!-- Left: Order form -->
+      <div class="demo-left">
+        <div class="demo-panel-title">▸ НОВА НАРАЧКА</div>
+
+        <div class="form-group">
+          <label class="form-label">Тип на нарачка</label>
+          <div class="type-buttons">
+            <button class="type-btn active" onclick="selectType(this,'filament')">🧵 Филамент</button>
+            <button class="type-btn" onclick="selectType(this,'custom')">🖨️ Custom принт</button>
+          </div>
+        </div>
+
+        <div id="filamentFields">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Количина (грами)</label>
+              <input type="number" class="form-control" id="gramInput" value="250" min="50" max="2000" step="50" oninput="updatePreview()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Дебелина (mm)</label>
+              <select class="form-control" id="thickInput" onchange="updatePreview()">
+                <option value="1.75">1.75 mm</option>
+                <option value="2.85">2.85 mm</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="customFields" style="display:none;">
+          <div class="form-group">
+            <label class="form-label">Опис на предметот</label>
+            <input type="text" class="form-control" id="descInput" placeholder="пр. држач за телефон, куќа за птици...">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Димензии (cm)</label>
+              <input type="text" class="form-control" id="dimInput" placeholder="10 × 5 × 3">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Пополнување (%)</label>
+              <select class="form-control" id="fillInput" onchange="updatePreview()">
+                <option value="20">20% — лесно</option>
+                <option value="40" selected>40% — стандард</option>
+                <option value="60">60% — цврсто</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Боја на филамент</label>
+          <div class="color-swatches" id="colorSwatches">
+            <div class="color-swatch selected" style="background:#52b788;" data-color="Зелена" onclick="selectColor(this)"></div>
+            <div class="color-swatch" style="background:#e9c46a;" data-color="Жолта" onclick="selectColor(this)"></div>
+            <div class="color-swatch" style="background:#f4f1e8;" data-color="Бела" onclick="selectColor(this);this.style.border='2px solid #52b788'" ></div>
+            <div class="color-swatch" style="background:#264653;" data-color="Сина" onclick="selectColor(this)"></div>
+            <div class="color-swatch" style="background:#c45c26;" data-color="Портокалова" onclick="selectColor(this)"></div>
+            <div class="color-swatch" style="background:#1a1a2e;" data-color="Черна" onclick="selectColor(this)"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Адреса за испорака</label>
+          <input type="text" class="form-control" placeholder="улица, град, поштенски број">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Контакт (е-пошта)</label>
+          <input type="email" class="form-control" placeholder="ime@primer.mk">
+        </div>
+
+        <button class="submit-btn" onclick="placeOrder()">
+          Нарачај сега → испорака за 48h
+        </button>
+
+        <p style="font-size:0.75rem;color:rgba(183,228,199,0.4);margin-top:0.75rem;text-align:center;font-family:'Space Mono',monospace;">
+          100% рециклиран PET · Еко-пакување · Македонија
+        </p>
+      </div>
+
+      <!-- Right: Preview + feed -->
+      <div class="demo-right">
+        <div class="demo-panel-title">▸ ПРЕГЛЕД И СТАТУС</div>
+
+        <!-- Live preview -->
+        <div class="preview-area" id="previewArea">
+          <svg id="previewShape" width="140" height="140" viewBox="0 0 140 140" class="preview-shape">
+            <!-- Spool default -->
+            <circle cx="70" cy="70" r="60" fill="#1a3a2a" stroke="#52b788" stroke-width="2"/>
+            <circle cx="70" cy="70" r="30" fill="#0f1f17" stroke="#2d6a4f" stroke-width="1.5"/>
+            <circle cx="70" cy="70" r="8" fill="#52b788"/>
+            <path d="M70 10 A60 60 0 0 1 130 70" stroke="#e9c46a" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M70 10 A55 55 0 0 1 125 70" stroke="#52b788" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M70 10 A50 50 0 0 1 120 70" stroke="#b7e4c7" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <text x="70" y="74" text-anchor="middle" fill="#52b788" font-size="9" font-family="Space Mono" font-weight="700">3Д</text>
+          </svg>
+          <div style="margin-top:1rem;font-family:'Space Mono',monospace;font-size:0.75rem;color:rgba(183,228,199,0.5);" id="previewLabel">
+            250г · 1.75mm · Зелена
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-card-num" id="priceDisplay">750</div>
+            <div class="stat-card-label">МКД цена</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-num" id="savingDisplay">30%</div>
+            <div class="stat-card-label">поевтино</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-num">48h</div>
+            <div class="stat-card-label">испорака</div>
+          </div>
+        </div>
+
+        <!-- Order feed -->
+        <div class="demo-panel-title">▸ ПОСЛЕДНИ НАРАЧКИ</div>
+        <div class="order-feed" id="orderFeed">
+          <div class="order-item">
+            <div class="order-item-left">
+              <span class="order-item-name">250г Зелен PET филамент</span>
+              <span class="order-item-meta">#ЕП-0041 · Скопје</span>
+            </div>
+            <span class="order-status status-delivered">✓ Испорачано</span>
+          </div>
+          <div class="order-item">
+            <div class="order-item-left">
+              <span class="order-item-name">Custom: Држач за телефон</span>
+              <span class="order-item-meta">#ЕП-0042 · Битола</span>
+            </div>
+            <span class="order-status status-printed">Отпечатено</span>
+          </div>
+          <div class="order-item">
+            <div class="order-item-left">
+              <span class="order-item-name">500г Жолт PET филамент</span>
+              <span class="order-item-meta">#ЕП-0043 · Прилеп</span>
+            </div>
+            <span class="order-status status-processing">⟳ Во процес</span>
+          </div>
+        </div>
+
+        <!-- QA Monitor -->
+        <div class="qa-monitor">
+          <div class="qa-header">
+            <span class="qa-title">ВИ QA Монитор · Камера 01</span>
+            <span class="qa-live">LIVE</span>
+          </div>
+          <div class="qa-body" id="qaLog">
+            <div class="qa-line"><span class="qa-ts">[12:04:31]</span> <span class="qa-ok">✓ Сег #0041 — OK (1.75mm ±0.02)</span></div>
+            <div class="qa-line"><span class="qa-ts">[12:04:33]</span> <span class="qa-ok">✓ Сег #0042 — OK (1.75mm ±0.01)</span></div>
+            <div class="qa-line"><span class="qa-ts">[12:04:35]</span> <span class="qa-warn">⚠ Сег #0043 — Дефект → Отфрлен</span></div>
+            <div class="qa-line"><span class="qa-ts">[12:04:37]</span> <span class="qa-ok">✓ Сег #0044 — OK (1.75mm ±0.01)</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div><!-- /demo -->
+
+
+<script>
+  // ── PAGE ROUTING ──
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(name + 'Page').classList.add('active');
+    window.scrollTo(0, 0);
+    if (name === 'demo') startQAFeed();
+  }
+
+  // ── SCROLL ANIMATIONS ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  function observeAll() {
+    document.querySelectorAll('.step-card, .goal-card, .ai-feature, .terminal, .budget-item, .timeline-item').forEach(el => {
+      observer.observe(el);
+    });
+  }
+  window.addEventListener('load', observeAll);
+
+  // Stagger delays
+  document.querySelectorAll('.step-card').forEach((el, i) => el.style.transitionDelay = i * 0.1 + 's');
+  document.querySelectorAll('.goal-card').forEach((el, i) => el.style.transitionDelay = i * 0.08 + 's');
+  document.querySelectorAll('.ai-feature').forEach((el, i) => el.style.transitionDelay = i * 0.1 + 's');
+  document.querySelectorAll('.budget-item').forEach((el, i) => el.style.transitionDelay = i * 0.07 + 's');
+  document.querySelectorAll('.timeline-item').forEach((el, i) => el.style.transitionDelay = i * 0.1 + 's');
+
+  // ── DEMO: Type selector ──
+  let currentType = 'filament';
+  function selectType(btn, type) {
+    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentType = type;
+    document.getElementById('filamentFields').style.display = type === 'filament' ? '' : 'none';
+    document.getElementById('customFields').style.display = type === 'custom' ? '' : 'none';
+    updatePreview();
+  }
+
+  // ── DEMO: Color selector ──
+  let selectedColor = 'Зелена';
+  let selectedHex = '#52b788';
+  function selectColor(el) {
+    document.querySelectorAll('.color-swatch').forEach(s => s.style.border = '2px solid transparent');
+    el.style.border = '2px solid #f4f1e8';
+    selectedColor = el.dataset.color;
+    selectedHex = el.style.background;
+    updatePreview();
+  }
+
+  // ── DEMO: Update preview ──
+  function updatePreview() {
+    const grams = parseInt(document.getElementById('gramInput')?.value) || 250;
+    const thick = document.getElementById('thickInput')?.value || '1.75';
+    const label = document.getElementById('previewLabel');
+    const price = Math.round(grams * 3);
+
+    if (label) label.textContent = currentType === 'filament'
+      ? `${grams}г · ${thick}mm · ${selectedColor}`
+      : `Custom · ${selectedColor}`;
+
+    document.getElementById('priceDisplay').textContent = price;
+
+    // Update spool color
+    const shape = document.getElementById('previewShape');
+    if (shape && currentType === 'filament') {
+      shape.innerHTML = `
+        <circle cx="70" cy="70" r="60" fill="#1a3a2a" stroke="${selectedHex}" stroke-width="2"/>
+        <circle cx="70" cy="70" r="30" fill="#0f1f17" stroke="#2d6a4f" stroke-width="1.5"/>
+        <circle cx="70" cy="70" r="8" fill="${selectedHex}"/>
+        <path d="M70 10 A60 60 0 0 1 130 70" stroke="${selectedHex}" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.9"/>
+        <path d="M70 10 A55 55 0 0 1 125 70" stroke="${selectedHex}" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.6"/>
+        <path d="M70 10 A50 50 0 0 1 120 70" stroke="${selectedHex}" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.3"/>
+        <text x="70" y="74" text-anchor="middle" fill="${selectedHex}" font-size="9" font-family="Space Mono" font-weight="700">${grams}г</text>
+      `;
+    } else if (shape && currentType === 'custom') {
+      const fill = parseInt(document.getElementById('fillInput')?.value) || 40;
+      shape.innerHTML = `
+        <rect x="15" y="20" width="110" height="100" rx="8" fill="#1a3a2a" stroke="${selectedHex}" stroke-width="2"/>
+        <rect x="25" y="30" width="90" height="80" rx="4" fill="#0f1f17"/>
+        ${Array.from({length: Math.round(fill/10)}, (_, i) =>
+          `<line x1="25" y1="${40 + i*8}" x2="${25 + 90*(fill/100)}" y2="${40 + i*8}" stroke="${selectedHex}" stroke-width="1.5" opacity="0.6"/>`
+        ).join('')}
+        <text x="70" y="125" text-anchor="middle" fill="${selectedHex}" font-size="8" font-family="Space Mono">${fill}% fill</text>
+        <text x="70" y="138" text-anchor="middle" fill="${selectedHex}" font-size="7" font-family="Space Mono" opacity="0.6">Custom Print</text>
+      `;
+    }
+  }
+
+  // ── DEMO: Place order ──
+  let orderCounter = 44;
+  const cities = ['Скопје', 'Битола', 'Прилеп', 'Охрид', 'Штип', 'Куманово'];
+  const statuses = ['status-processing', 'status-printed', 'status-delivered'];
+  const statusLabels = ['⟳ Во процес', 'Отпечатено', '✓ Испорачано'];
+
+  function placeOrder() {
+    orderCounter++;
+    const grams = document.getElementById('gramInput')?.value || '250';
+    const city = cities[Math.floor(Math.random() * cities.length)];
+    const name = currentType === 'filament'
+      ? `${grams}г ${selectedColor} PET филамент`
+      : `Custom: ${document.getElementById('descInput')?.value || 'Предмет по нарачка'}`;
+
+    const feed = document.getElementById('orderFeed');
+    const item = document.createElement('div');
+    item.className = 'order-item';
+    item.style.borderColor = 'rgba(82,183,136,0.4)';
+    item.innerHTML = `
+      <div class="order-item-left">
+        <span class="order-item-name">${name}</span>
+        <span class="order-item-meta">#ЕП-0${orderCounter} · ${city}</span>
+      </div>
+      <span class="order-status status-processing">⟳ Примена</span>
+    `;
+    feed.insertBefore(item, feed.firstChild);
+
+    // Flash border
+    setTimeout(() => { item.style.borderColor = ''; }, 2000);
+
+    // Show success toast
+    const toast = document.createElement('div');
+    toast.style.cssText = `position:fixed;bottom:2rem;right:2rem;background:var(--green-bright);color:var(--green-dark);padding:1rem 1.5rem;border-radius:0.5rem;font-weight:700;font-family:'Syne',sans-serif;z-index:999;animation:fadeUp 0.3s ease;`;
+    toast.textContent = '✓ Нарачката е примена! Испорака за 48h.';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+
+    // Add QA log entry
+    addQALog();
+  }
+
+  // ── DEMO: QA feed ──
+  let qaCounter = 44;
+  let qaInterval;
+
+  function addQALog() {
+    qaCounter++;
+    const log = document.getElementById('qaLog');
+    if (!log) return;
+    const now = new Date();
+    const ts = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+    const ok = Math.random() > 0.1;
+    const line = document.createElement('div');
+    line.className = 'qa-line';
+    const thick = (1.75 + (Math.random() * 0.04 - 0.02)).toFixed(2);
+    const dev = (Math.random() * 0.03).toFixed(2);
+    line.innerHTML = ok
+      ? `<span class="qa-ts">[${ts}]</span> <span class="qa-ok">✓ Сег #0${qaCounter} — OK (${thick}mm ±${dev})</span>`
+      : `<span class="qa-ts">[${ts}]</span> <span class="qa-warn">⚠ Сег #0${qaCounter} — Дефект → Отфрлен</span>`;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+    if (log.children.length > 8) log.removeChild(log.firstChild);
+  }
+
+  function startQAFeed() {
+    clearInterval(qaInterval);
+    qaInterval = setInterval(addQALog, 2200);
+  }
+</script>
+</body>
+</html>
